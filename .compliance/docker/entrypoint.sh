@@ -10,6 +10,15 @@ cd /src/web/docforge
 tar cf - --exclude='app/config/config.local.php' --exclude='storage/uploads-tmp/*' \
     --exclude='storage/reports/*' --exclude='storage/logs/*' home app css js images storage \
     | tar xf - -C "$DST"
+if [ "${DF_LAYOUT:-nested}" = "flat" ]; then
+  # Flat deploy layout (deploy-ftp.py): home/* and app/, css/, ... side by side.
+  cd "$DST" && mv home/* home/.[!.]* . 2>/dev/null || true; rmdir home 2>/dev/null || true
+  mkdir -p /var/www/html/web/docforge/_flat && mv /var/www/html/web/docforge/* /var/www/html/web/docforge/_flat/ 2>/dev/null || true
+  mv /var/www/html/web/docforge/_flat /var/www/html/web/docforge/home
+  DST=/var/www/html/web/docforge/home
+  # Test convenience only: expose the same files at the nested paths the suite uses.
+  for d in app js storage; do ln -s "home/$d" "/var/www/html/web/docforge/$d"; done
+fi
 cp /harness/config.local.php "$DST/app/config/config.local.php"
 mkdir -p "$DST/storage/uploads-tmp" "$DST/storage/reports" "$DST/storage/logs"
 chown -R www-data:www-data "$DST/storage"

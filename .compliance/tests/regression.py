@@ -139,7 +139,7 @@ def main():
 
     # ---- static / lint ----
     lint = subprocess.run(COMPOSE + ['exec', '-T', 'web', 'sh', '-c',
-                                     'cd /var/www/html/web/docforge && find home app -name "*.php" -not -path "app/vendor/*" '
+                                     'cd /var/www/html/web/docforge && find home app -name "*.php" -not -path "app/vendor/*" -not -path "home/app/vendor/*" '
                                      '-exec php -l {} \\; | grep -v "^No syntax errors" || true'],
                           capture_output=True, text=True, cwd=os.path.join(REPO, '.compliance', 'docker'))
     check('php -l: all app PHP files parse (PHP 7.4)', lint.returncode == 0 and lint.stdout.strip() == '', lint.stdout + lint.stderr)

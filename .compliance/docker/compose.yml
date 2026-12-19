@@ -17,8 +17,10 @@ services:
     build: .
     depends_on:
       db: {condition: service_healthy}
+    environment:
+      DF_LAYOUT: ${DF_LAYOUT:-nested}
     ports:
       - "127.0.0.1:18200:80"
     volumes:
-      - ../..:/src:ro
+      - ${DF_SRC:-../..}:/src:ro
       - ./config.local.php:/harness/config.local.php:ro

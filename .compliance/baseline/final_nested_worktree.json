@@ -1,0 +1,583 @@
+{
+ "when": "2026-12-19 10:57:28",
+ "auth_mode": true,
+ "passed": 115,
+ "total": 115,
+ "results": [
+  {
+   "test": "php -l: all app PHP files parse (PHP 7.4)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "GET / redirects to app home",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "login with harness account succeeds",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page index.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page about.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page library.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page docforge_cite.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page docforge_redact.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "index.php issues a CSRF token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "view.php unknown id -> 404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/library.php -> 200 JSON",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/report.php unknown id -> 404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/download.php no id -> 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/job.php bad id -> 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/upload.php GET -> 405",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/delete.php bad CSRF -> 403",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/process.php wrong token -> 403",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "denied path /web/docforge/app/config/config.php -> 403/404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "denied path /web/docforge/app/config/schema.sql -> 403/404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "denied path /web/docforge/storage/logs/docforge.log -> 403/404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "install.php without key is not usable (403/404)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "migrate-charset.php without key is not usable (403/404)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E upload accepted",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E job completes with report",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E second job completes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E library lists the report",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E api/report.php -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E view.php -> 200 with content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E download md -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E download json -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E merge two reports -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E delete report 1 -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E delete report 2 -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E deleted report now 404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "Forge Cite run -> 200 ok",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "Forge Redact mask run -> 200, email removed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "Forge Redact token run -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "CLI sweep-uploads.php runs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-03 install.php with old key -> 404 (file removed)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-03 migrate-charset.php with old key -> 404 (file removed)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-03 old setup key absent from tracked files",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-03 CLI installer runs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "deploy script deploy-ftp.py compiles",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "deploy script deploy-files.py compiles",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-03 deploy-ftp.py never uploads installers",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous index.php -> login redirect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous library.php -> login redirect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous about.php -> login redirect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous view.php?id=1 -> login redirect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous docforge_cite.php -> login redirect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous docforge_redact.php -> login redirect",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous GET api/library.php -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous GET api/report.php?id=1 -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous GET api/download.php?id=1 -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous GET api/job.php?id=01ARZ3NDEKTSV4RRFFQ69G5FAV -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous POST api/upload.php -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous POST api/delete.php -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous POST api/merge.php -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous POST api/cite_run.php -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 anonymous POST api/redact_run.php -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 login page reachable -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 wrong password does not sign in",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 login without valid CSRF rejected",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 after logout API -> 401",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-02 no accounts / blank hash = not configured (fail closed)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-05 server-side dispatch (per-job token, POST) completes a job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-05 master worker token refused over the web -> 403",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-05 master worker token refused in POST -> 403",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-05 server dispatch is POST with no token in URL",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-05 no hard-coded default worker token in config.php",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-07 defaults (no periods set) delete nothing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-07 configured purge removes report files, rows and job rows",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-07 log rotates above size limit",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-07 purge CLI runs and prints counts only",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-13 Redact page: mask is the default mode",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-13 Redact page: re-identification map off by default",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-13 Redact page: says token output is pseudonymised personal data",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 Redact page loads no third-party script",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 redact-ocr.js sets local workerPath/corePath/langPath",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 vendored file served: pdfjs-3.11.174/pdf.min.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 vendored file served: pdfjs-3.11.174/pdf.worker.min.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 vendored file served: tesseract-5.1.1/tesseract.min.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 vendored file served: tesseract-5.1.1/worker.min.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 vendored file served: tesseract-core-5.1.1/tesseract-core-simd-lstm.wasm.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 vendored file served: tesseract-core-5.1.1/tesseract-core-lstm.wasm.js",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 vendored file served: tessdata/4.0.0_best_int/eng.traineddata.gz",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-11 browser OCR works from self-hosted files only (headless Chrome)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 data protection notice readable without sign-in",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 notice marks undecided items as TODO(Brian)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 login page links the notice",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 index.php links the notice",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 docforge_cite.php links the notice",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 docforge_redact.php links the notice",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 about.php links the notice",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 About no longer claims only-the-report-kept / never-leave-server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-04 Redact page no longer says the document never leaves your machine",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-09 audit: successful login logged with user and IP",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-09 audit: failed login logged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-09 audit: report view/API access logged with user and id",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-09 audit: upload, download, delete and merge are logged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-09 audit: logout logged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-09 audit log holds no document content or file names",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-14 find-subject lists the matching report (ids only, no text)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-14 erase refuses without --yes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-14 erase removes report rows and files",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-12 session cookie HttpOnly and SameSite=Strict",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-12 force_https redirects HTTP to HTTPS (and not when off / already HTTPS)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "GP security headers present",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-06 deploy dry-run works without connecting",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-06 deploy never sends config.local.php",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-06 deploy never sends storage data (only storage/.htaccess)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-06 deploy never sends installers or .compliance",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-06 deploy-ftp.py uses FTPS (FTP_TLS + prot_p, verified cert), no plain FTP",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-06 deploy-files.py uses FTPS (FTP_TLS + prot_p, verified cert), no plain FTP",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "F-06 deploy-files.py refuses config.local.php before connecting",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}
