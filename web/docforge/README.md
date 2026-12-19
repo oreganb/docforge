@@ -19,7 +19,11 @@ Create the database and import schema:
 ```bash
 mysql -u root -p -e "CREATE DATABASE docforge CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p docforge < config/schema.sql
+# or, using config.local.php settings (CLI only):
+php app/bin/install-schema.php
 ```
+
+There is no web installer. Never upload a setup script to the web root.
 
 Set environment variables (or edit `app/config/config.php`):
 

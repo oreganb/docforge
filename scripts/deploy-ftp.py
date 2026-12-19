@@ -39,7 +39,7 @@ if not all([FTP_HOST, FTP_USER, FTP_PASS, REMOTE_BASE]):
     sys.exit(1)
 
 UPLOADS = [
-    ('home', '.'),           # site root: index.php, api/, includes/, install.php
+    ('home', '.'),           # site root: index.php, api/, includes/
     ('app', 'app'),
     ('storage', 'storage'),
     ('css', 'css'),
@@ -49,6 +49,8 @@ UPLOADS = [
 
 SKIP_DIRS = {'.git', '__pycache__'}
 SKIP_FILES = {'.DS_Store'}
+# Web installers must never be deployed (F-03). Use app/bin/install-schema.php over CLI.
+NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}
 
 
 def ensure_dir(ftp, path):
@@ -73,7 +75,7 @@ def upload_tree(ftp, local_dir, remote_dir):
         remote_path = remote_dir if rel == '.' else remote_dir + '/' + rel.replace('\\', '/')
         ensure_dir(ftp, REMOTE_BASE + '/' + remote_path)
         for name in files:
-            if name in SKIP_FILES:
+            if name in SKIP_FILES or name in NEVER_DEPLOY:
                 continue
             local_file = os.path.join(root, name)
             remote_file = REMOTE_BASE + '/' + remote_path + '/' + name

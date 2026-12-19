@@ -75,6 +75,9 @@ def main():
         if not os.path.isfile(local):
             print('Skip missing:', local)
             continue
+        if os.path.basename(local) in ('install.php', 'migrate-charset.php'):
+            print('Refusing to deploy web installer (F-03):', local)
+            continue
         remote = remote_for(local)
         ensure_dir(ftp, os.path.dirname(remote))
         with open(local, 'rb') as f:
