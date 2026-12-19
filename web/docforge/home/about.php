@@ -65,7 +65,7 @@ require __DIR__ . '/includes/header.php';
       DocForge doesn&rsquo;t use ChatGPT-style AI. Nothing is generated, guessed, or made up,
       so nothing can be hallucinated. The same file always produces the same report, every
       part of a report can be traced back to its place in the source, and your documents
-      never leave the server. We call this approach <strong>No-LLM</strong> &mdash; and,
+      are processed on the DocForge server, never sent to an AI service. We call this approach <strong>No-LLM</strong> &mdash; and,
       usefully, it makes DocForge reports the perfect lightweight, trustworthy version of
       your documents to hand to AI tools when you <em>do</em> want to use one.
     </p>
@@ -74,9 +74,11 @@ require __DIR__ . '/includes/header.php';
   <section class="df-about-section">
     <h2>Your files</h2>
     <p>
-      Original files are deleted the moment processing finishes. Only the report is kept, in
-      your library. If a document matters in its original form, keep the original where you
-      normally would &mdash; the report is your working copy, not your archive.
+      Original files are deleted once processing finishes. The report is kept in the library
+      until it is deleted, and it contains the <strong>full extracted text</strong> of the
+      document. Every signed-in account can see the library. If a document matters in its
+      original form, keep the original where you normally would &mdash; the report is your
+      working copy, not your archive. See the <a href="privacy.php">data protection notice</a>.
     </p>
   </section>
 

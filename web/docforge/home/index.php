@@ -21,6 +21,7 @@ require __DIR__ . '/includes/header.php';
       <div class="df-drop" id="drop" tabindex="0" role="button" aria-label="Drag and drop a file, or press Enter to browse">
         <i class="bi bi-paperclip df-drop-icon" aria-hidden="true"></i>
         <p id="dropText">Drag &amp; drop a file to analyse, or click to browse<br><span class="df-drop-formats">PDF, DOCX, Markdown, text &middot; or a dataset (CSV, TSV, XLSX, JSON)</span></p>
+        <p class="df-drop-formats small mb-0">The report keeps the document&rsquo;s full text in the library. <a href="privacy.php" onclick="event.stopPropagation()">Data protection notice</a></p>
         <div class="df-file d-none" id="fileChip">
           <i class="bi bi-file-earmark-text"></i>
           <span id="fileName"></span><span class="size" id="fileSize"></span>

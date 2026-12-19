@@ -17,7 +17,7 @@ require __DIR__ . '/includes/header.php';
       <img class="df-logo" src="<?php echo $assetBase; ?>images/docforge_logo.png" alt="DocForge">
     </div>
 
-    <p class="df-redact-lead">Remove names, emails, PPSNs, IBANs, phones, Eircodes, and more before a document leaves your machine. Deterministic tiers validate checksums; nothing is stored in the Library.</p>
+    <p class="df-redact-lead">Remove names, emails, PPSNs, IBANs, phones, Eircodes, and more before you share a document. The file is uploaded to the DocForge server, processed and deleted straight after; nothing is stored in the Library. Deterministic tiers validate checksums. <a href="privacy.php">Data protection notice</a>.</p>
 
     <div id="redact-idle">
       <div class="df-drop" id="dropDoc" tabindex="0" role="button" aria-label="Upload document to redact">

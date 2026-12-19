@@ -64,5 +64,6 @@ require __DIR__ . '/includes/header.php';
       <button class="btn btn-forge" type="submit">Sign in</button>
     </form>
   <?php endif; ?>
+  <p class="small mt-3"><a href="privacy.php">Data protection notice</a></p>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>

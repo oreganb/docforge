@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11):
+    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04):
         fn(g)
 
 
@@ -159,3 +159,22 @@ def run_f11(g):
                             BASE + '/ocr_check.html'], capture_output=True, text=True, timeout=120)
         check('F-11 browser OCR works from self-hosted files only (headless Chrome)', 'OCR:SYNTHETIC OCR TEST' in r.stdout,
               re.findall(r'<pre id="out">[^<]*', r.stdout))
+
+
+def run_f04(g):
+    req, check, client, login, HOME = g['req'], g['check'], g['client'], g['login'], g['HOME']
+    anon, _ = client()
+    st, h, b = req(anon, HOME + '/privacy.php')
+    check('F-04 data protection notice readable without sign-in', st == 200 and 'Data protection notice' in b, st)
+    check('F-04 notice marks undecided items as TODO(Brian)', 'TODO(Brian)' in b)
+    st, h, b = req(anon, HOME + '/login.php')
+    check('F-04 login page links the notice', 'privacy.php' in b)
+    s, _ = client()
+    login(s)
+    for p in ('index.php', 'docforge_cite.php', 'docforge_redact.php', 'about.php'):
+        st, h, b = req(s, HOME + '/' + p)
+        check('F-04 %s links the notice' % p, st == 200 and 'privacy.php' in b, st)
+    st, h, b = req(s, HOME + '/about.php')
+    check('F-04 About no longer claims only-the-report-kept / never-leave-server', 'never leave the server' not in b and 'Only the report is kept' not in b and 'full extracted text' in b)
+    st, h, b = req(s, HOME + '/docforge_redact.php')
+    check('F-04 Redact page no longer says the document never leaves your machine', 'leaves your machine' not in b and 'uploaded to the DocForge server' in b)

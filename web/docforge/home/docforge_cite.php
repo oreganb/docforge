@@ -17,7 +17,7 @@ require __DIR__ . '/includes/header.php';
       <img class="df-logo" src="<?php echo $assetBase; ?>images/docforge_logo.png" alt="DocForge">
     </div>
 
-    <p class="df-cite-lead">Score how suitable a candidate reference is for <em>your</em> document — passage by passage, with evidence terms shown. Nothing is generated; uploads are not saved to the Library.</p>
+    <p class="df-cite-lead">Score how suitable a candidate reference is for <em>your</em> document — passage by passage, with evidence terms shown. Nothing is generated; uploads are processed on the server, deleted straight after and not saved to the Library. <a href="privacy.php">Data protection notice</a>.</p>
 
     <div id="cite-idle">
       <div class="df-cite-uploads">
