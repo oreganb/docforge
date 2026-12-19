@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05):
+    for fn in (run_f02, run_f05, run_f07):
         fn(g)
 
 
@@ -110,3 +110,14 @@ def run_f05(g):
     check('F-05 server dispatch is POST with no token in URL', len(loop) > 0 and all('"POST ' in l and 'token=' not in l for l in loop), len(loop))
     src = open(REPO + '/web/docforge/app/config/config.php').read()
     check('F-05 no hard-coded default worker token in config.php', 'df-worker-' + '2026' not in src)
+
+
+def run_f07(g):
+    check = g['check']
+    r = g['sh_web']('php /src/.compliance/tests/f07_purge.php')
+    out = r.stdout
+    check('F-07 defaults (no periods set) delete nothing', 'defaults_keep=1' in out, out + r.stderr)
+    check('F-07 configured purge removes report files, rows and job rows', 'configured_purge=1' in out, out + r.stderr)
+    check('F-07 log rotates above size limit', 'rotated=1' in out, out + r.stderr)
+    r = g['sh_web']('php /var/www/html/web/docforge/app/bin/purge.php')
+    check('F-07 purge CLI runs and prints counts only', r.returncode == 0 and r.stdout.strip().startswith('{"reports"'), r.stdout + r.stderr)

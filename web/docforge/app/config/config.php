@@ -49,6 +49,19 @@ $config = array(
         'users' => array(),
         'idle_seconds' => 7200,
     ),
+    // F-07 retention. TODO(Brian): set each period from the UCC Records
+    // Retention Schedule once decided. null = keep (nothing is purged).
+    // Left off on purpose while the audit's possible incident is open, so no
+    // evidence is removed. Run app/bin/purge.php from cron, or set
+    // purge_on_request to true where cron is not available (runs at most hourly).
+    'retention' => array(
+        'reports_days' => null,     // TODO(Brian)
+        'jobs_days' => null,        // TODO(Brian)
+        'logs_days' => null,        // TODO(Brian)
+        'log_max_bytes' => 5 * 1024 * 1024, // rotate docforge.log above this size
+        'sweep_uploads' => true,    // temp uploads older than upload_sweep_seconds
+        'purge_on_request' => false,
+    ),
     'tables' => array(
         'jobs' => 'df_jobs',
         'job_uploads' => 'df_job_uploads',

@@ -53,7 +53,7 @@ class Pipeline
         $this->config = $config;
         $this->pdo = $pdo;
         $this->progress = new ProgressWriter($pdo, $jobId);
-        $this->logger = new Logger($config['storage']['logs']);
+        $this->logger = new Logger($config['storage']['logs'], isset($config['retention']['log_max_bytes']) ? (int) $config['retention']['log_max_bytes'] : 5242880);
     }
 
     /**

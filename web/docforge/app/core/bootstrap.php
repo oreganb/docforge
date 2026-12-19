@@ -134,4 +134,18 @@ if (PHP_SAPI !== 'cli') {
     }
 }
 
+// F-07 fallback for hosts without cron: purge at most hourly on a request,
+// only when enabled (retention.purge_on_request). Failures never block a page.
+if (PHP_SAPI !== 'cli' && !empty($config['retention']['purge_on_request'])) {
+    $dfStamp = rtrim($config['storage']['logs'], '/') . '/.last-purge';
+    if (!is_file($dfStamp) || filemtime($dfStamp) < time() - 3600) {
+        @touch($dfStamp);
+        try {
+            \DocForge\Core\Retention::purge(\DocForge\Core\Database::connect($config), $config);
+        } catch (\Throwable $e) {
+            // best-effort
+        }
+    }
+}
+
 return $config;
