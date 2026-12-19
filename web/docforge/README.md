@@ -70,3 +70,11 @@ Hourly upload sweeper (FR-9):
 - Markdown + JSON export → library
 
 Sidecar services (GROBID, spaCy, camelot, OCR) are Phase 2.
+
+## Data owner and classification (F-15)
+
+- Data Owner for the DocForge library, uploads and logs: TODO(Brian)
+- Classification: **Confidential** until the Data Owner classifies it (UCC Data
+  Classification Procedure: unclassified data is treated as Confidential).
+  Reports hold the full text of uploaded documents, which may include HR and
+  personal data.
