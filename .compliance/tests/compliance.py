@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04, run_f09):
+    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04, run_f09, run_f14):
         fn(g)
 
 
@@ -200,3 +200,22 @@ def run_f09(g):
     check('F-09 audit: upload, download, delete and merge are logged', all(any(e.get('action') == a for e in lines) for a in ('api.upload', 'api.download', 'api.delete', 'api.merge')))
     check('F-09 audit: logout logged', has(action='logout', user='tester'))
     check('F-09 audit log holds no document content or file names', 'Synthetic' not in r.stdout and 'synthetic_a.md' not in r.stdout and 'harness-pass' not in r.stdout)
+
+
+def run_f14(g):
+    req, check, client, login, HOME = g['req'], g['check'], g['client'], g['login'], g['HOME']
+    s, _ = client()
+    login(s)
+    st, h, b = req(s, HOME + '/index.php')
+    csrf = g['csrf_from'](b)
+    marker = 'Qwertyx Fictionalperson'
+    st, j = g['upload'](s, csrf, 'synthetic_subject.md', g['FIXTURE'] + ('\nMeeting attended by %s (synthetic).\n' % marker).encode())
+    state, rid = g['wait_job'](s, j.get('job_id', ''), j.get('dispatch_token', ''))
+    r = g['sh_web']('php /var/www/html/web/docforge/app/bin/find-subject.php "%s"' % marker)
+    check('F-14 find-subject lists the matching report (ids only, no text)', ('reports=1 ids=%s' % rid) in r.stdout and marker not in r.stdout, r.stdout + r.stderr)
+    r = g['sh_web']('php /var/www/html/web/docforge/app/bin/find-subject.php "%s" --erase' % marker)
+    check('F-14 erase refuses without --yes', r.returncode != 0)
+    r = g['sh_web']('php /var/www/html/web/docforge/app/bin/find-subject.php "%s" --erase --yes' % marker)
+    st, h, b = req(s, HOME + '/api/report.php?id=%s' % rid)
+    r2 = g['sh_web']('ls /var/www/html/web/docforge/storage/reports/ | grep -c %s || true' % j.get('job_id', 'x'))
+    check('F-14 erase removes report rows and files', 'erased' in r.stdout and st == 404 and r2.stdout.strip() == '0', (r.stdout, st, r2.stdout))

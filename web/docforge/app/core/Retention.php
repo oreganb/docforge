@@ -22,27 +22,13 @@ class Retention
     {
         $r = isset($config['retention']) && is_array($config['retention']) ? $config['retention'] : array();
         $out = array('reports' => 0, 'jobs' => 0, 'logs' => 0, 'uploads' => 0);
-        $storageRoot = dirname(rtrim($config['storage']['reports'], '/')) . '/';
 
         $days = self::days($r, 'reports_days');
         if ($days !== null) {
             $stmt = $pdo->prepare('SELECT id, job_id, md_path, json_path FROM df_reports WHERE created_at < (NOW() - INTERVAL ? DAY)');
             $stmt->execute(array($days));
             foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-                foreach (array('md_path', 'json_path') as $col) {
-                    $path = $storageRoot . $row[$col];
-                    if ($row[$col] !== '' && strpos($row[$col], '..') === false && is_file($path)) {
-                        @unlink($path);
-                    }
-                }
-                $pdo->beginTransaction();
-                foreach (array('df_report_keyphrases', 'df_report_entities', 'df_report_references') as $t) {
-                    $pdo->prepare("DELETE FROM $t WHERE report_id = ?")->execute(array($row['id']));
-                }
-                $pdo->prepare('DELETE FROM df_reports WHERE id = ?')->execute(array($row['id']));
-                $pdo->prepare('DELETE FROM df_job_uploads WHERE job_id = ?')->execute(array($row['job_id']));
-                $pdo->prepare('DELETE FROM df_jobs WHERE id = ?')->execute(array($row['job_id']));
-                $pdo->commit();
+                self::deleteReport($pdo, $config, $row);
                 $out['reports']++;
             }
         }
@@ -88,6 +74,39 @@ class Retention
             }
         }
         return $out;
+    }
+
+    /**
+     * Delete one report everywhere: .md/.json files, df_reports and substrate
+     * rows, and its job rows (df_jobs, df_job_uploads). Used by the retention
+     * purge and by app/bin/find-subject.php --erase (F-14).
+     * @param array<string,mixed> $config
+     * @param array<string,mixed> $row needs id, job_id, md_path, json_path
+     */
+    public static function deleteReport(\PDO $pdo, array $config, array $row)
+    {
+        $storageRoot = dirname(rtrim($config['storage']['reports'], '/')) . '/';
+        foreach (array('md_path', 'json_path') as $col) {
+            $rel = isset($row[$col]) ? (string) $row[$col] : '';
+            if ($rel !== '' && strpos($rel, '..') === false && is_file($storageRoot . $rel)) {
+                @unlink($storageRoot . $rel);
+            }
+        }
+        $pdo->beginTransaction();
+        try {
+            foreach (array('df_report_keyphrases', 'df_report_entities', 'df_report_references') as $t) {
+                $pdo->prepare("DELETE FROM $t WHERE report_id = ?")->execute(array($row['id']));
+            }
+            $pdo->prepare('DELETE FROM df_reports WHERE id = ?')->execute(array($row['id']));
+            $pdo->prepare('DELETE FROM df_job_uploads WHERE job_id = ?')->execute(array($row['job_id']));
+            $pdo->prepare('DELETE FROM df_jobs WHERE id = ?')->execute(array($row['job_id']));
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /** @param array<string,mixed> $r */
