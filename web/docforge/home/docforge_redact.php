@@ -34,17 +34,21 @@ require __DIR__ . '/includes/header.php';
       <fieldset class="df-redact-options">
         <legend class="df-redact-options-title">Redaction mode</legend>
         <label class="df-redact-mode">
-          <input type="radio" name="redactMode" value="token" checked>
-          <span><strong>Token</strong> — <code>[PERSON-1]</code>, <code>[EMAIL-1]</code> (default for LLMs; preserves structure)</span>
+          <input type="radio" name="redactMode" value="mask" checked>
+          <span><strong>Mask</strong> — replace with <code>XXXXXXXXX</code> (default; use this for any copy you share)</span>
         </label>
         <label class="df-redact-mode">
-          <input type="radio" name="redactMode" value="mask">
-          <span><strong>Mask</strong> — replace with <code>XXXXXXXXX</code> (human disclosure copy)</span>
+          <input type="radio" name="redactMode" value="token">
+          <span><strong>Token</strong> — <code>[PERSON-1]</code>, <code>[EMAIL-1]</code> (preserves structure)</span>
         </label>
-        <label class="df-redact-retain" id="retainMapWrap">
-          <input type="checkbox" id="retainMap" checked>
-          Include re-identification map in the report (token mode only)
+        <label class="df-redact-retain d-none" id="retainMapWrap">
+          <input type="checkbox" id="retainMap">
+          Include re-identification map in the report (token mode only; off by default)
         </label>
+        <p class="df-redact-note small text-muted mb-0" id="pseudonymNote">
+          Token output is pseudonymised, not anonymous: it is still personal data.
+          Do not paste UCC personal data, redacted or not, into AI services that UCC has not approved.
+        </p>
       </fieldset>
 
       <button type="button" class="btn btn-forge df-redact-run" id="redactRunBtn" disabled>Run Forge Redact</button>

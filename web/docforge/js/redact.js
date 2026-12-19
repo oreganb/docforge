@@ -32,7 +32,7 @@
 
   function mode() {
     var el = document.querySelector('input[name="redactMode"]:checked');
-    return el ? el.value : 'token';
+    return el ? el.value : 'mask';
   }
 
   function bindDrop() {

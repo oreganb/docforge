@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05, run_f07):
+    for fn in (run_f02, run_f05, run_f07, run_f13):
         fn(g)
 
 
@@ -121,3 +121,14 @@ def run_f07(g):
     check('F-07 log rotates above size limit', 'rotated=1' in out, out + r.stderr)
     r = g['sh_web']('php /var/www/html/web/docforge/app/bin/purge.php')
     check('F-07 purge CLI runs and prints counts only', r.returncode == 0 and r.stdout.strip().startswith('{"reports"'), r.stdout + r.stderr)
+
+
+def run_f13(g):
+    req, check, client, login, HOME = g['req'], g['check'], g['client'], g['login'], g['HOME']
+    import re
+    s, _ = client()
+    login(s)
+    st, h, b = req(s, HOME + '/docforge_redact.php')
+    check('F-13 Redact page: mask is the default mode', re.search(r'value="mask" checked', b) is not None and re.search(r'value="token" checked', b) is None, st)
+    check('F-13 Redact page: re-identification map off by default', re.search(r'id="retainMap"\s*>', b) is not None, st)
+    check('F-13 Redact page: says token output is pseudonymised personal data', 'pseudonymised, not anonymous' in b, st)
