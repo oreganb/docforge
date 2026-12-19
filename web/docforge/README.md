@@ -33,6 +33,18 @@ Set environment variables (or edit `app/config/config.php`):
 - `DOCFORGE_DB_USER`
 - `DOCFORGE_DB_PASS`
 
+## Sign-in (required)
+
+Every page and API endpoint requires sign-in (deny by default). Add an account
+to `app/config/config.local.php` (never commit it):
+
+```php
+'auth' => array('users' => array('yourname' => '<hash>')),
+```
+
+Create the hash with `php app/bin/make-password-hash.php`. With no account
+configured the site shows the sign-in page and nothing else.
+
 ## Web root
 
 Point your vhost document root at:

@@ -92,4 +92,16 @@ foreach (array('uploads_tmp', 'reports', 'logs') as $dir) {
     }
 }
 
+// F-02: deny by default. Every web request needs a signed-in user, except the
+// login/logout pages (DF_AUTH_PUBLIC) and api/process.php, which has its own
+// per-job token check. CLI scripts are not affected.
+if (PHP_SAPI !== 'cli') {
+    $dfScript = isset($_SERVER['SCRIPT_FILENAME']) ? str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME']) : '';
+    $dfIsApi = basename(dirname($dfScript)) === 'api';
+    $dfIsWorker = $dfIsApi && basename($dfScript) === 'process.php';
+    if (!defined('DF_AUTH_PUBLIC') && !$dfIsWorker) {
+        \DocForge\Core\Auth::enforce($config, $dfIsApi);
+    }
+}
+
 return $config;

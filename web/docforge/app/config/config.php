@@ -37,6 +37,13 @@ $config = array(
         // via an HTTP self-dispatch to api/process.php. This token guards it.
         'worker_token' => getenv('DOCFORGE_WORKER_TOKEN') ?: 'df-worker-2026',
     ),
+    // F-02 interim sign-in. Accounts go in config.local.php only:
+    //   'auth' => array('users' => array('name' => '<password_hash output>'))
+    // With no accounts configured the site stays closed (deny by default).
+    'auth' => array(
+        'users' => array(),
+        'idle_seconds' => 7200,
+    ),
     'tables' => array(
         'jobs' => 'df_jobs',
         'job_uploads' => 'df_job_uploads',

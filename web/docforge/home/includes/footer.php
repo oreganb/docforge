@@ -6,6 +6,12 @@
       <a href="docforge_cite.php">Forge Cite</a>
       <a href="docforge_redact.php">Forge Redact</a>
       <a href="library.php">Library</a>
+      <?php if (!empty($_SESSION['df_user'])): ?>
+      <form method="post" action="logout.php" class="d-inline">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\DocForge\Core\Csrf::token()); ?>">
+        <button type="submit" class="btn btn-link p-0 align-baseline">Sign out</button>
+      </form>
+      <?php endif; ?>
     </nav>
   </div>
 </footer>
