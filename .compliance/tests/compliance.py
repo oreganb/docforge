@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02,):
+    for fn in (run_f02, run_f05):
         fn(g)
 
 
@@ -73,3 +73,40 @@ def run_f02(g):
                     "echo (int) DocForge\\Core\\Auth::isConfigured(array()), (int) DocForge\\Core\\Auth::isConfigured(array(\"auth\"=>array(\"users\"=>array(\"x\"=>\"\")))), "
                     "(int) DocForge\\Core\\Auth::isConfigured(array(\"auth\"=>array(\"users\"=>array(\"x\"=>password_hash(\"y\", PASSWORD_DEFAULT))))) ;'")
     check('F-02 no accounts / blank hash = not configured (fail closed)', r.stdout.strip() == '001', r.stdout + r.stderr)
+
+
+def run_f05(g):
+    req, check, client, login = g['req'], g['check'], g['client'], g['login']
+    HOME, REPO = g['HOME'], g['REPO']
+    import json, time, subprocess
+    s, _ = client()
+    login(s)
+    st, h, b = req(s, HOME + '/index.php')
+    csrf = g['csrf_from'](b)
+    st, j = g['upload'](s, csrf, 'synthetic_dispatch.md', g['FIXTURE'] + b'\nDispatch check.\n')
+    state = ''
+    rid = None
+    for _ in range(40):  # no browser kick: only the server-side dispatch can run it
+        st, h, b = req(s, HOME + '/api/job.php?id=' + j.get('job_id', ''))
+        try:
+            jj = json.loads(b)
+        except ValueError:
+            jj = {}
+        state, rid = jj.get('state', ''), jj.get('report_id')
+        if state in ('complete', 'failed'):
+            break
+        time.sleep(1)
+    check('F-05 server-side dispatch (per-job token, POST) completes a job', state == 'complete', state)
+    if rid:
+        req(s, HOME + '/api/delete.php', {'id': str(rid), 'csrf_token': csrf})
+    anon, _ = client()
+    st, h, b = req(anon, HOME + '/api/process.php?token=' + g['WORKER_TOKEN'])
+    check('F-05 master worker token refused over the web -> 403', st == 403, st)
+    st, h, b = req(anon, HOME + '/api/process.php', {'token': g['WORKER_TOKEN']})
+    check('F-05 master worker token refused in POST -> 403', st == 403, st)
+    logs = subprocess.run(g['COMPOSE'] + ['logs', 'web'], capture_output=True, text=True,
+                          cwd=REPO + '/.compliance/docker').stdout
+    loop = [l for l in logs.splitlines() if '127.0.0.1 - -' in l and '/web/docforge/home/api/process.php' in l]
+    check('F-05 server dispatch is POST with no token in URL', len(loop) > 0 and all('"POST ' in l and 'token=' not in l for l in loop), len(loop))
+    src = open(REPO + '/web/docforge/app/config/config.php').read()
+    check('F-05 no hard-coded default worker token in config.php', 'df-worker-' + '2026' not in src)

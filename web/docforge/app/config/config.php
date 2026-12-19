@@ -35,7 +35,12 @@ $config = array(
         'knowledge_layer_version' => '1.0',
         // Shared-hosting fallback: exec() is disabled, so jobs are processed
         // via an HTTP self-dispatch to api/process.php. This token guards it.
-        'worker_token' => getenv('DOCFORGE_WORKER_TOKEN') ?: 'df-worker-2026',
+        // No default: set it in config.local.php or the environment. When it
+        // is missing the web worker refuses to run (fail closed, F-05).
+        'worker_token' => getenv('DOCFORGE_WORKER_TOKEN') ?: '',
+        // Absolute URL of the home/ directory used for worker dispatch, e.g.
+        // https://example.org/web/docforge/home  (empty = derive from SERVER_NAME).
+        'base_url' => getenv('DOCFORGE_BASE_URL') ?: '',
     ),
     // F-02 interim sign-in. Accounts go in config.local.php only:
     //   'auth' => array('users' => array('name' => '<password_hash output>'))
