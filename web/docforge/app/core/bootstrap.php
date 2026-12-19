@@ -3,6 +3,61 @@
  * Application bootstrap — loads autoloader, config, session.
  */
 
+if (!function_exists('df_is_https')) {
+    /** @param array<string,mixed> $server */
+    function df_is_https(array $server)
+    {
+        return (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off')
+            || (isset($server['SERVER_PORT']) && (int) $server['SERVER_PORT'] === 443)
+            || (isset($server['HTTP_X_FORWARDED_PROTO']) && strtolower($server['HTTP_X_FORWARDED_PROTO']) === 'https');
+    }
+
+    /**
+     * F-12: where to redirect a plain-HTTP request when app.force_https is on.
+     * @param array<string,mixed> $config
+     * @param array<string,mixed> $server
+     * @return string|null
+     */
+    function df_https_redirect(array $config, array $server)
+    {
+        if (empty($config['app']['force_https']) || df_is_https($server)) {
+            return null;
+        }
+        $host = isset($config['app']['canonical_host']) && $config['app']['canonical_host'] !== ''
+            ? $config['app']['canonical_host']
+            : (isset($server['SERVER_NAME']) ? $server['SERVER_NAME'] : '');
+        if ($host === '') {
+            return null;
+        }
+        $uri = isset($server['REQUEST_URI']) ? $server['REQUEST_URI'] : '/';
+        return 'https://' . $host . $uri;
+    }
+}
+
+$dfEarlyConfig = require dirname(__DIR__) . '/config/config.php';
+if (PHP_SAPI !== 'cli') {
+    $dfRedirect = df_https_redirect($dfEarlyConfig, $_SERVER);
+    if ($dfRedirect !== null) {
+        header('Location: ' . $dfRedirect, true, 301);
+        exit;
+    }
+    if (!empty($dfEarlyConfig['app']['force_https']) && df_is_https($_SERVER)) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+    // F-12: session cookie flags. Secure whenever the request is HTTPS.
+    if (session_status() === PHP_SESSION_NONE) {
+        session_set_cookie_params(array(
+            'lifetime' => 0,
+            'path' => '/',
+            'secure' => df_is_https($_SERVER),
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ));
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+    }
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

@@ -41,6 +41,10 @@ $config = array(
         // Absolute URL of the home/ directory used for worker dispatch, e.g.
         // https://example.org/web/docforge/home  (empty = derive from SERVER_NAME).
         'base_url' => getenv('DOCFORGE_BASE_URL') ?: '',
+        // F-12: redirect HTTP to HTTPS and send HSTS. Turn on only once the
+        // site has a certificate that matches its hostname (Needs Brian).
+        'force_https' => false,
+        'canonical_host' => '',
     ),
     // F-02 interim sign-in. Accounts go in config.local.php only:
     //   'auth' => array('users' => array('name' => '<password_hash output>'))

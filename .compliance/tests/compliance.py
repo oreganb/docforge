@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04, run_f09, run_f14):
+    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04, run_f09, run_f14, run_f12):
         fn(g)
 
 
@@ -219,3 +219,17 @@ def run_f14(g):
     st, h, b = req(s, HOME + '/api/report.php?id=%s' % rid)
     r2 = g['sh_web']('ls /var/www/html/web/docforge/storage/reports/ | grep -c %s || true' % j.get('job_id', 'x'))
     check('F-14 erase removes report rows and files', 'erased' in r.stdout and st == 404 and r2.stdout.strip() == '0', (r.stdout, st, r2.stdout))
+
+
+def run_f12(g):
+    req, check, client, login, HOME = g['req'], g['check'], g['client'], g['login'], g['HOME']
+    anon, _ = client()
+    st, h, b = req(anon, HOME + '/login.php')
+    ck = h.get('Set-Cookie', '')
+    check('F-12 session cookie HttpOnly and SameSite=Strict', 'HttpOnly' in ck and 'SameSite=Strict' in ck, ck)
+    r = g['sh_web']("php -r '$appRoot=1; require \"/var/www/html/web/docforge/app/core/bootstrap.php\";"
+                    " $c=array(\"app\"=>array(\"force_https\"=>true));"
+                    " echo df_https_redirect($c, array(\"SERVER_NAME\"=>\"df.example\",\"REQUEST_URI\"=>\"/x?y=1\")), \"|\";"
+                    " echo var_export(df_https_redirect($c, array(\"HTTPS\"=>\"on\",\"SERVER_NAME\"=>\"df.example\")), true), \"|\";"
+                    " echo var_export(df_https_redirect(array(\"app\"=>array(\"force_https\"=>false)), array(\"SERVER_NAME\"=>\"df.example\")), true);'")
+    check('F-12 force_https redirects HTTP to HTTPS (and not when off / already HTTPS)', r.stdout.strip() == 'https://df.example/x?y=1|NULL|NULL', r.stdout + r.stderr)
