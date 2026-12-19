@@ -78,3 +78,11 @@ Sidecar services (GROBID, spaCy, camelot, OCR) are Phase 2.
   Classification Procedure: unclassified data is treated as Confidential).
   Reports hold the full text of uploaded documents, which may include HR and
   personal data.
+
+## Backup and restore (F-16)
+
+- What the host backs up (database and `storage/reports/`), how often, and how
+  long backups are kept: TODO(Brian)
+- Backups must follow the same retention as the live data (see `retention` in
+  `app/config/config.php`).
+- Restore test: TODO(Brian), record the date and result of one test restore.
