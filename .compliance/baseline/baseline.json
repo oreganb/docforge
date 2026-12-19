@@ -1,0 +1,193 @@
+{
+ "when": "2026-12-19 10:26:35",
+ "auth_mode": false,
+ "passed": 37,
+ "total": 37,
+ "results": [
+  {
+   "test": "php -l: all app PHP files parse (PHP 7.4)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "GET / redirects to app home",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page index.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page about.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page library.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page docforge_cite.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "page docforge_redact.php returns 200 with key content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "index.php issues a CSRF token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "view.php unknown id -> 404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/library.php -> 200 JSON",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/report.php unknown id -> 404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/download.php no id -> 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/job.php bad id -> 400",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/upload.php GET -> 405",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/delete.php bad CSRF -> 403",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "api/process.php wrong token -> 403",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "denied path /web/docforge/app/config/config.php -> 403/404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "denied path /web/docforge/app/config/schema.sql -> 403/404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "denied path /web/docforge/storage/logs/docforge.log -> 403/404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "install.php without key is not usable (403/404)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "migrate-charset.php without key is not usable (403/404)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E upload accepted",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E job completes with report",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E second job completes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E library lists the report",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E api/report.php -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E view.php -> 200 with content",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E download md -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E download json -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E merge two reports -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E delete report 1 -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E delete report 2 -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "E2E deleted report now 404",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "Forge Cite run -> 200 ok",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "Forge Redact mask run -> 200, email removed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "Forge Redact token run -> 200",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "test": "CLI sweep-uploads.php runs",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

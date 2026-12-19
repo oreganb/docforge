@@ -1,0 +1,24 @@
+name: repair_docforge
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: docforge
+      MARIADB_USER: docforge
+      MARIADB_PASSWORD: dummy-local-only
+      MARIADB_ROOT_PASSWORD: dummy-local-root
+    volumes:
+      - ../../web/docforge/app/config/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+  web:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:18200:80"
+    volumes:
+      - ../..:/src:ro
+      - ./config.local.php:/harness/config.local.php:ro
