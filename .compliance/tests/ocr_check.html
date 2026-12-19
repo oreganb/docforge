@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ocr-check</title></head>
+<body><canvas id="c" width="600" height="120"></canvas><pre id="out">pending</pre><img src="/ocr_wait.php" alt="">
+<script src="/web/docforge/js/vendor/pdfjs-3.11.174/pdf.min.js"></script>
+<script>window.DF_VENDOR_BASE = '/web/docforge/js/vendor/';</script>
+<script src="/web/docforge/js/vendor/tesseract-5.1.1/tesseract.min.js"></script>
+<script>
+// Harness-only check: OCR a synthetic canvas using only self-hosted files.
+var c = document.getElementById('c'), x = c.getContext('2d');
+x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 120); x.fillStyle = '#000'; x.font = '48px sans-serif';
+x.fillText('SYNTHETIC OCR TEST', 20, 75);
+var vb = window.DF_VENDOR_BASE;
+Tesseract.createWorker('eng', 1, {workerPath: vb + 'tesseract-5.1.1/worker.min.js', corePath: vb + 'tesseract-core-5.1.1/',
+  langPath: vb + 'tessdata/4.0.0_best_int', workerBlobURL: false})
+ .then(function (w) { return w.recognize(c).then(function (r) { document.getElementById('out').textContent = 'OCR:' + r.data.text.trim(); }); })
+ .catch(function (e) { document.getElementById('out').textContent = 'ERR:' + e; });
+</script></body></html>

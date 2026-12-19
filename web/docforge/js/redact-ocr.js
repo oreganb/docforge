@@ -93,7 +93,14 @@
             + maxPages + ' per run.'
           );
         }
-        return global.Tesseract.createWorker('eng').then(function (worker) {
+        // F-11: worker, core and language data are served from this site, never a CDN.
+        var vb = global.DF_VENDOR_BASE || 'js/vendor/';
+        return global.Tesseract.createWorker('eng', 1, {
+          workerPath: vb + 'tesseract-5.1.1/worker.min.js',
+          corePath: vb + 'tesseract-core-5.1.1/',
+          langPath: vb + 'tessdata/4.0.0_best_int',
+          workerBlobURL: false
+        }).then(function (worker) {
           var parts = [];
           var canvas = document.createElement('canvas');
           var chain = Promise.resolve();

@@ -97,11 +97,13 @@ require __DIR__ . '/includes/header.php';
 </main>
 
 <input type="hidden" id="csrfToken" value="<?php echo htmlspecialchars($csrfToken); ?>">
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<?php /* F-11: OCR libraries are self-hosted; no third-party CDN on this page. */ ?>
+<script src="<?php echo $assetBase; ?>js/vendor/pdfjs-3.11.174/pdf.min.js"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+window.DF_VENDOR_BASE = '<?php echo $assetBase; ?>js/vendor/';
+pdfjsLib.GlobalWorkerOptions.workerSrc = window.DF_VENDOR_BASE + 'pdfjs-3.11.174/pdf.worker.min.js';
 </script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="<?php echo $assetBase; ?>js/vendor/tesseract-5.1.1/tesseract.min.js"></script>
 <script src="<?php echo $assetBase; ?>js/redact-ocr.js"></script>
 <?php
 $pageScript = 'redact.js';

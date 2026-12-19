@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05, run_f07, run_f13):
+    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11):
         fn(g)
 
 
@@ -132,3 +132,30 @@ def run_f13(g):
     check('F-13 Redact page: mask is the default mode', re.search(r'value="mask" checked', b) is not None and re.search(r'value="token" checked', b) is None, st)
     check('F-13 Redact page: re-identification map off by default', re.search(r'id="retainMap"\s*>', b) is not None, st)
     check('F-13 Redact page: says token output is pseudonymised personal data', 'pseudonymised, not anonymous' in b, st)
+
+
+def run_f11(g):
+    req, check, client, login, HOME, BASE, REPO = g['req'], g['check'], g['client'], g['login'], g['HOME'], g['BASE'], g['REPO']
+    import re, subprocess
+    s, _ = client()
+    login(s)
+    st, h, b = req(s, HOME + '/docforge_redact.php')
+    ext = re.findall(r'<script[^>]+src="(https?:)?//', b)
+    check('F-11 Redact page loads no third-party script', st == 200 and not ext and 'jsdelivr' not in b, ext)
+    js = open(REPO + '/web/docforge/js/redact-ocr.js').read()
+    check('F-11 redact-ocr.js sets local workerPath/corePath/langPath', all(k in js for k in ('workerPath', 'corePath', 'langPath')))
+    for p in ('pdfjs-3.11.174/pdf.min.js', 'pdfjs-3.11.174/pdf.worker.min.js', 'tesseract-5.1.1/tesseract.min.js',
+              'tesseract-5.1.1/worker.min.js', 'tesseract-core-5.1.1/tesseract-core-simd-lstm.wasm.js',
+              'tesseract-core-5.1.1/tesseract-core-lstm.wasm.js', 'tessdata/4.0.0_best_int/eng.traineddata.gz'):
+        st, h, b = req(s, BASE + '/web/docforge/js/vendor/' + p, method='HEAD')
+        check('F-11 vendored file served: %s' % p, st == 200, st)
+    chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    if os.path.exists(chrome):
+        C = g['COMPOSE'] + ['-f', REPO + '/.compliance/docker/compose.yml']
+        for f in ('ocr_check.html', 'ocr_wait.php'):
+            subprocess.run(C + ['cp', REPO + '/.compliance/tests/' + f, 'web:/var/www/html/' + f], capture_output=True)
+        r = subprocess.run([chrome, '--headless=new', '--disable-gpu', '--no-first-run',
+                            '--user-data-dir=' + os.environ.get('TMPDIR', '/tmp') + '/df-chrome', '--dump-dom',
+                            BASE + '/ocr_check.html'], capture_output=True, text=True, timeout=120)
+        check('F-11 browser OCR works from self-hosted files only (headless Chrome)', 'OCR:SYNTHETIC OCR TEST' in r.stdout,
+              re.findall(r'<pre id="out">[^<]*', r.stdout))
