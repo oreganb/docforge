@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04, run_f09, run_f14, run_f12, run_gp):
+    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04, run_f09, run_f14, run_f12, run_gp, run_f06):
         fn(g)
 
 
@@ -242,3 +242,23 @@ def run_gp(g):
     hl = {k.lower(): v for k, v in h.items()}
     check('GP security headers present', hl.get('x-content-type-options') == 'nosniff' and hl.get('x-frame-options') == 'SAMEORIGIN'
           and 'referrer-policy' in hl and "frame-ancestors 'self'" in hl.get('content-security-policy', ''), hl)
+
+
+def run_f06(g):
+    check, REPO = g['check'], g['REPO']
+    import subprocess
+    env = dict(os.environ, FTP_HOST='ftp.invalid', FTP_USER='dummy', FTP_PASS='dummy', REMOTE_BASE='/dummy')
+    r = subprocess.run(['python3', REPO + '/scripts/deploy-ftp.py', '--dry-run'], capture_output=True, text=True, env=env)
+    files = r.stdout.splitlines()
+    check('F-06 deploy dry-run works without connecting', r.returncode == 0 and files and files[-1].endswith('would be uploaded.'), r.stderr)
+    check('F-06 deploy never sends config.local.php', not any('config.local.php' in f for f in files))
+    check('F-06 deploy never sends storage data (only storage/.htaccess)', [f for f in files if f.startswith('storage/')] == ['storage/.htaccess'],
+          [f for f in files if f.startswith('storage/')][:5])
+    check('F-06 deploy never sends installers or .compliance', not any(f.endswith(('install.php', 'migrate-charset.php')) or '.compliance' in f for f in files))
+    for f in ('deploy-ftp.py', 'deploy-files.py'):
+        src = open(REPO + '/scripts/' + f).read()
+        check('F-06 %s uses FTPS (FTP_TLS + prot_p, verified cert), no plain FTP' % f,
+              'FTP_TLS(' in src and 'prot_p()' in src and 'create_default_context' in src and 'getpeercert' in src and 'FTP(' not in src.replace('FTP_TLS(', ''))
+    r = subprocess.run(['python3', REPO + '/scripts/deploy-files.py', REPO + '/web/docforge/app/config/config.local.php'],
+                       capture_output=True, text=True, env=env, timeout=60)
+    check('F-06 deploy-files.py refuses config.local.php before connecting', 'Refusing' in r.stdout, r.stdout + r.stderr)
