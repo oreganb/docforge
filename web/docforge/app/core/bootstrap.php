@@ -44,6 +44,11 @@ if (PHP_SAPI !== 'cli') {
     if (!empty($dfEarlyConfig['app']['force_https']) && df_is_https($_SERVER)) {
         header('Strict-Transport-Security: max-age=31536000');
     }
+    // Good practice (audit section 5): basic security headers.
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: same-origin');
+    header("Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
     // F-12: session cookie flags. Secure whenever the request is HTTPS.
     if (session_status() === PHP_SESSION_NONE) {
         session_set_cookie_params(array(
