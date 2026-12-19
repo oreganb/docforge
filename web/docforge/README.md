@@ -86,3 +86,12 @@ Sidecar services (GROBID, spaCy, camelot, OCR) are Phase 2.
 - Backups must follow the same retention as the live data (see `retention` in
   `app/config/config.php`).
 - Restore test: TODO(Brian), record the date and result of one test restore.
+
+## EU AI Act (F-19)
+
+Components: tesseract.js LSTM OCR (in the browser, Redact page), statistical
+language detection (n-gram), TextRank/RAKE extractive ranking. No generative
+model, no profiling, no decisions about people. BERT NER is planned, not built.
+
+- EU AI Act Compliance Checker result and risk category: TODO(Brian), run the
+  checker and record the outcome here. Repeat before adding BERT NER.
