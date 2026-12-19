@@ -111,6 +111,41 @@ foreach (array('uploads_tmp', 'reports', 'logs') as $dir) {
     }
 }
 
+if (!function_exists('df_audit')) {
+    /**
+     * F-09 audit trail: who did what, when, from where. One JSON line per event
+     * in storage/logs/audit.log, kept apart from the application log.
+     * Records ids only: never document content, titles or file names.
+     * @param array<string,mixed> $config
+     * @param array<string,mixed> $extra
+     */
+    function df_audit(array $config, $action, array $extra = array())
+    {
+        $ids = array();
+        foreach (array('id', 'job_id') as $k) {
+            if (isset($_REQUEST[$k]) && is_scalar($_REQUEST[$k]) && preg_match('/^[0-9A-Za-z]{1,32}$/', (string) $_REQUEST[$k])) {
+                $ids[$k] = (string) $_REQUEST[$k];
+            }
+        }
+        if (isset($_POST['ids']) && is_array($_POST['ids'])) {
+            $ids['ids'] = array_values(array_map('intval', array_slice($_POST['ids'], 0, 50)));
+        }
+        $entry = array_merge(array(
+            'ts' => date('c'),
+            'user' => isset($_SESSION['df_user']) ? (string) $_SESSION['df_user'] : null,
+            'ip' => isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null,
+            'action' => (string) $action,
+            'method' => isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'CLI',
+        ), $ids, $extra);
+        $file = rtrim($config['storage']['logs'], '/') . '/audit.log';
+        $max = isset($config['retention']['log_max_bytes']) ? (int) $config['retention']['log_max_bytes'] : 5242880;
+        if (is_file($file) && @filesize($file) > $max) {
+            @rename($file, $file . '.' . date('Ymd-His'));
+        }
+        @file_put_contents($file, json_encode($entry) . "\n", FILE_APPEND | LOCK_EX);
+    }
+}
+
 // F-02: deny by default. Every web request needs a signed-in user, except the
 // login/logout pages (DF_AUTH_PUBLIC) and api/process.php, which has its own
 // per-job token check. CLI scripts are not affected.
@@ -131,6 +166,11 @@ if (PHP_SAPI !== 'cli') {
     }
     if (!defined('DF_AUTH_PUBLIC') && !$dfIsWorker) {
         \DocForge\Core\Auth::enforce($config, $dfIsApi);
+    }
+    // F-09: record every API call, report view and worker run (ids only).
+    $dfName = basename($dfScript, '.php');
+    if ($dfIsApi || $dfName === 'view') {
+        df_audit($config, $dfIsApi ? 'api.' . $dfName : 'page.' . $dfName);
     }
 }
 

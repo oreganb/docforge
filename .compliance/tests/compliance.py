@@ -30,7 +30,7 @@ def run(g):
     check('F-03 deploy-ftp.py never uploads installers', "NEVER_DEPLOY = {'install.php', 'migrate-charset.php'}" in src)
 
     g['sh_web'] = lambda cmd: in_web(cmd)
-    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04):
+    for fn in (run_f02, run_f05, run_f07, run_f13, run_f11, run_f04, run_f09):
         fn(g)
 
 
@@ -178,3 +178,25 @@ def run_f04(g):
     check('F-04 About no longer claims only-the-report-kept / never-leave-server', 'never leave the server' not in b and 'Only the report is kept' not in b and 'full extracted text' in b)
     st, h, b = req(s, HOME + '/docforge_redact.php')
     check('F-04 Redact page no longer says the document never leaves your machine', 'leaves your machine' not in b and 'uploaded to the DocForge server' in b)
+
+
+def run_f09(g):
+    req, check, client, login, HOME = g['req'], g['check'], g['client'], g['login'], g['HOME']
+    import json
+    s, _ = client()
+    login(s)
+    st, h, b = req(s, HOME + '/api/report.php?id=424242')
+    st, h, b = req(s, HOME + '/view.php?id=424243')
+    bad, _ = client()
+    st, h, b = req(bad, HOME + '/login.php')
+    req(bad, HOME + '/login.php', {'username': 'tester', 'password': 'wrong-password', 'csrf_token': g['csrf_from'](b)})
+    r = g['sh_web']('cat /var/www/html/web/docforge/storage/logs/audit.log')
+    lines = [json.loads(l) for l in r.stdout.splitlines() if l.strip().startswith('{')]
+    def has(**kw):
+        return any(all(str(e.get(k)) == str(v) for k, v in kw.items()) for e in lines)
+    check('F-09 audit: successful login logged with user and IP', has(action='login', result='ok', user='tester') and all(e.get('ip') for e in lines if e.get('action') == 'login'))
+    check('F-09 audit: failed login logged', has(action='login', result='fail'))
+    check('F-09 audit: report view/API access logged with user and id', has(action='api.report', id='424242', user='tester') and has(action='page.view', id='424243'))
+    check('F-09 audit: upload, download, delete and merge are logged', all(any(e.get('action') == a for e in lines) for a in ('api.upload', 'api.download', 'api.delete', 'api.merge')))
+    check('F-09 audit: logout logged', has(action='logout', user='tester'))
+    check('F-09 audit log holds no document content or file names', 'Synthetic' not in r.stdout and 'synthetic_a.md' not in r.stdout and 'harness-pass' not in r.stdout)
